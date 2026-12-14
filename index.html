@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>词架 · 提示词管理器</title>
+<style>
+*{box-sizing:border-box}body{--ink:#262928;--muted:#666e6b;--line:#e3e6e2;--green:#12674e;--mint:#e2f1e9;margin:0;background:#f7f8f5;color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}button,select{cursor:pointer}button{border:none;display:inline-flex;justify-content:center;align-items:center;gap:7px;background:transparent;border-radius:9px;min-height:36px;padding:6px 11px;font-size:14px;white-space:nowrap}button:hover{background:#0000000a}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #299c7888;outline-offset:2px}
+svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+header{background:white;border-bottom:1px solid var(--line)}.wrap{max-width:1376px;margin:auto;padding:0 clamp(18px,4.5vw,68px)}.row,nav,.brand,.actions,.entry,.bar,.tools{display:flex;align-items:center;gap:10px}.row,nav,.bar,.tools{justify-content:space-between}nav{min-height:78px}.brand{font-size:21px;letter-spacing:.04em;font-weight:730}.brand small{font:600 13px system-ui;letter-spacing:0;color:var(--muted)}.logo{display:flex;align-items:center;justify-content:center;width:37px;height:37px;background:var(--green);color:#d2f184;border-radius:11px}.logo svg{width:25px;height:25px;stroke-width:2.5}
+.primary{background:var(--green);color:white;font-weight:550;min-height:42px;padding-inline:17px}.primary:hover{background:#0b513c}.outline{background:white;border:1px solid #dfe4df}.outline:hover{background:#f3f6f2}
+.layout{display:grid;grid-template-columns:196px minmax(0,1fr);gap:clamp(26px,4vw,62px);padding-top:42px;padding-bottom:52px}aside{padding-top:3px;min-width:0}.entry{width:100%;justify-content:flex-start;padding:11px 13px;gap:11px;margin-bottom:3px;color:#444c49}.entry.active{background:var(--mint);color:var(--green);font-weight:650}.entry span{overflow:hidden;text-overflow:ellipsis}.entry small{margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted)}.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none;margin:0 4px}.section{padding:22px 10px 8px;border-top:1px solid var(--line);margin-top:19px;color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.08em}
+aside footer{border-top:1px solid var(--line);padding-top:18px;margin-top:22px;color:var(--muted)}aside footer button{justify-content:flex-start;width:100%}.hint{display:flex;align-items:center;gap:6px;font-size:12px;margin:16px 9px;color:var(--muted)}.hint svg{width:15px}
+h1,h2,h3,p{margin:0}h1{font-size:28px;letter-spacing:-.02em;overflow-wrap:anywhere;line-height:1.35}h1 small{display:inline-block;vertical-align:middle;color:#6d736f;font-size:14px;font-weight:500;margin-left:12px}.tools{margin:23px 0 20px;gap:12px}.search{display:flex;background:white;border:1px solid #dfe4df;border-radius:11px;align-items:center;padding:0 14px;color:#77817e;flex:1;min-width:0;gap:10px}.search:focus-within{border-color:var(--green);box-shadow:0 0 0 3px #12674e12}.search input{width:100%;min-width:0;outline:none;border:none;height:46px;font-size:14px;color:var(--ink);background:none}.search kbd{font:13px system-ui;padding:0 7px;border:1px solid var(--line);border-radius:5px}select{border:1px solid #dfe4df;border-radius:10px;background:white;padding:0 10px;height:48px;font-size:14px}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:17px}article{background:white;border:1px solid var(--line);border-radius:16px;padding:18px 21px 12px;min-width:0;display:flex;flex-direction:column;box-shadow:0 2px 3px #15231903;transition:.18s}article:hover{border-color:#c6d2ca;box-shadow:0 4px 17px #15231909}.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:550;min-width:0;white-space:nowrap;overflow:hidden;color:var(--tone);background:var(--wash);border-radius:6px;padding:3px 9px}.tag span{overflow:hidden;text-overflow:ellipsis}.star{color:#89908c;padding:6px;margin-right:-5px}.star.on svg{fill:#f4bf50;stroke:#bd8011}.open{display:block;white-space:normal;overflow-wrap:anywhere;text-align:left;padding:0;width:100%;margin:10px 0 18px;flex:1}.open:hover{background:none}.open:hover strong{color:var(--green)}strong{font-size:18px;line-height:1.5;display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.preview{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.78;height:5.34em;white-space:pre-line;margin-top:8px;color:#606864}.bar{border-top:1px solid #edf0ec;padding-top:10px}.bar small{font-size:12px;color:var(--muted)}.bar .actions{gap:1px}.edit{color:#65716a}.copy{color:var(--green);background:#edf6f1;font-weight:600}.copy:hover{background:#daeee4}.copy svg{width:16px}
+dialog{color:inherit;border:0;border-radius:18px;padding:26px;max-width:min(590px,94vw);width:100%;max-height:90vh;box-shadow:0 20px 80px #10251d20}dialog::backdrop{background:#172b2360;backdrop-filter:blur(2px)}h2{font-size:21px}dialog label{display:block;font-weight:600;margin:16px 0 5px;font-size:14px}dialog input,textarea{border:1px solid #ccd3cd;border-radius:9px;font-size:15px;padding:10px 12px;width:100%;background:white}textarea{resize:vertical;display:block;height:clamp(145px,27vh,330px);line-height:1.7}dialog .bottom{margin-top:23px;flex-wrap:wrap}#remove,.danger{color:#a4372a}#question{white-space:pre-line;overflow-wrap:anywhere;margin:17px 0}#toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#193d30;color:white;padding:11px 22px;border-radius:10px;font-size:14px;max-width:90vw;width:max-content;z-index:5}#warning{background:#fff0c8;padding:10px 16px;color:#764406;text-align:center;font-size:14px}.empty{grid-column:1/-1;text-align:center;padding:65px 10px;border:1px dashed #ccd4cc;border-radius:15px;color:var(--muted)}.empty button{margin-top:16px}.empty h3{color:var(--ink);margin-bottom:8px}#backups{display:none}[hidden]{display:none!important}
+@media(min-width:1260px){#cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:960px){.layout{grid-template-columns:1fr;gap:21px;padding-top:18px}#filters{display:flex;gap:5px;overflow:auto;scrollbar-width:thin}.entry{margin:0;width:auto;padding:8px 11px;max-width:200px;flex:none}.section,aside footer{display:none}#backups{display:flex;justify-content:center;margin-top:24px;flex-wrap:wrap}.tools{margin-top:16px}nav{min-height:69px}}
+@media(max-width:560px){.brand small,.search kbd,.edit span{display:none}.brand{font-size:19px}h1{font-size:24px}.primary{padding-inline:12px}.tools{gap:7px}.tools select{max-width:105px;padding:0 5px}.search{padding:0 10px;gap:5px}.search input{font-size:14px}dialog{padding:18px}.bottom button{padding:6px 8px}.bottom .actions{gap:4px}#cards{gap:13px}}
+</style>
+<header><nav class="wrap"><div class="brand"><span class="logo" data-icon="logo"></span>词架 <small>PromptShelf</small></div><button id="add" class="primary" data-icon="plus">新建提示词</button></nav></header>
+<div id="warning" role="alert" hidden></div>
+<div class="wrap layout">
+<aside><div id="filters" aria-label="筛选提示词"></div><footer id="desktop"></footer></aside>
+<main><div class="row"><h1><span id="heading"></span><small id="count"></small></h1></div>
+<div class="tools"><div class="search" data-icon="search"><input id="search" type="search" aria-label="搜索标题、内容或分类" placeholder="搜索标题、内容或分类"><kbd>/</kbd></div>
+<select id="sort" aria-label="排序"><option value="updated">最近更新</option><option value="used">最多复制</option><option value="title">标题排序</option></select></div>
+<div id="cards"></div><div id="backups"></div></main>
+</div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<dialog id="editor" aria-labelledby="editTitle"><form id="editForm">
+<div class="row"><h2 id="editTitle">新建提示词</h2><button type="button" data-icon="close" id="closeEdit" aria-label="关闭"></button></div>
+<label for="title">标题</label><input autofocus id="title" maxlength="100" required placeholder="例如，润色产品介绍">
+<label for="category">分类</label><input id="category" list="categories" maxlength="32" placeholder="选择已有分类，或输入新分类"><datalist id="categories"></datalist>
+<label for="body">提示词内容</label><textarea id="body" required maxlength="100000" placeholder="输入你的提示词，用 [方括号] 标记需要替换的内容"></textarea>
+<div class="row bottom"><button type="button" id="remove" data-icon="trash">删除</button><div class="actions" style="margin-left:auto"><button type="button" class="outline" id="copyEdit" data-icon="copy">复制内容</button><button type="submit" class="primary">保存</button></div></div>
+<p id="feedback" role="status"></p>
+</form></dialog>
+<dialog id="confirm" aria-labelledby="confirmTitle"><h2 id="confirmTitle"></h2><p id="question"></p><div class="actions" style="justify-content:flex-end"><button id="cancel">取消</button><button id="ok" class="outline">确定</button></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const paths={logo:'M4 6h16M4 12h10M4 18h6M16 16l2 2 4-5',plus:'M12 5v14M5 12h14',search:'M19 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l5 5',all:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',star:'M12 2l3 6.6 7.1.8-5.3 5 1.4 7L12 18l-6.2 3.4 1.4-7-5.3-5L9 8.6Z',copy:'M9 9h12v12H9zM5 15H3V3h12v2',edit:'M14 5l5 5M4 15L16 3q1-1 2 0l3 3q1 1 0 2L9 20l-6 1z',close:'M6 6l12 12M6 18L18 6',trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7',down:'M12 3v12M6 9l6 6 6-6M4 16v5h16v-5',up:'M12 15V3M6 9l6-6 6 6M4 16v5h16v-5',lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3'};
+function icon(key){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');const p=document.createElementNS(s.namespaceURI,'path');p.setAttribute('d',paths[key]);s.append(p);return s}
+function el(tag,cls='',text=''){const e=document.createElement(tag);e.className=cls;e.textContent=text;return e}
+function button(cls,label,ic,action){const b=el('button',cls);b.type='button';b.setAttribute('aria-label',label);b.title=label;if(ic)b.append(icon(ic));b.onclick=action;return b}
+document.querySelectorAll('[data-icon]').forEach(e=>e.prepend(icon(e.dataset.icon)));
+const samples=[
+['把草稿改得更自然','写作润色','请保留原文的事实和语气，删去重复表达，把长句拆开。先给出修改稿，再列出三处最重要的改动。\n\n原文：[粘贴草稿]'],
+['把需求拆成开发任务','编程开发','请将下面的需求拆成可独立验证的小任务。每项写明输入、预期结果和验收方法。标出依赖关系，先列出最小可用版本。\n\n需求：[产品描述]'],
+['拆解一张照片的风格','图像创作','请观察我上传的照片，分别描述构图、镜头视角、主光位置、色温和材质。给出一段可用于创作同类风格新画面的提示词，主体换成 [新主体]。'],
+['从会议记录提取行动项','办公效率','请按“已决定、待确认、下一步”整理会议记录。用表格列出每个行动项、负责人和截止日，缺失的信息标为待确认。\n\n记录：[粘贴会议记录]'],
+['用例子讲清一个概念','学习研究','请用一个生活中的例子解释 [概念]，再给出一个容易混淆的反例，指出两者的关键区别。最后出一道小题，等我回答后再讲解。'],
+['中英邮件翻译','写作润色','请把下面的中文邮件译成简洁自然的英语，保留姓名、时间和数字。给出一个清楚的主题行，并在最后明确希望对方采取的下一步。\n\n邮件：[粘贴正文]']
+];
+const STORE='promptshelf.v1', id=()=>crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'), now=Date.now();
+const starter=()=>samples.map(([title,category,body],i)=>({id:id(),title,category,body,star:i===0||i===3,used:0,updated:now-i}));
+const palette=[['#12664d','#e4f3e9'],['#335cb0','#e9effe'],['#934c1c','#fbeee0'],['#7853a1','#f0eafb'],['#116676','#e2f3f6'],['#a13a61','#fce7ef']];
+function color(s){let n=samples.findIndex(x=>x[1]===s);return palette[(n<0?[...s].reduce((v,c)=>v+c.codePointAt(0),0):n)%palette.length]}
+function validate(data){
+ if(!Array.isArray(data)||data.length>10000)throw Error('备份格式不正确或条目超过 10000 条');
+ const ids=new Set();
+ return data.map(x=>{
+  if(!x||typeof x.id!=='string'||x.id.length>100||!x.id||ids.has(x.id)||typeof x.star!=='boolean'||!Number.isSafeInteger(x.used)||x.used<0||!Number.isSafeInteger(x.updated)||x.updated<0)throw Error('有条目格式错误或编号重复');
+  for(const [k,len] of [['title',100],['category',32],['body',100000]])if(typeof x[k]!=='string'||!x[k].trim()||x[k].length>len)throw Error('有条目内容为空或过长');
+  ids.add(x.id);return {id:x.id,title:x.title,category:x.category,body:x.body,used:x.used,star:x.star,updated:x.updated};
+ })
+}
+function warn(msg){$('warning').hidden=false;$('warning').textContent=msg}
+let items=[],filter='all',editing=null,original='',timer,writeable=true,raw=null;
+try{raw=localStorage.getItem(STORE);items=raw===null?starter():validate(JSON.parse(raw))}catch{writeable=false;items=starter();warn('无法读取本地数据。当前仅临时使用，请在关闭前导出备份。')}
+function save(){
+ if(writeable)try{if(localStorage.getItem(STORE)!==raw){writeable=false;warn('其他标签页已修改数据。此页暂停写入，请导出备份后刷新。');return}
+ const next=JSON.stringify(items);localStorage.setItem(STORE,next);raw=next;$('warning').hidden=true
+ }catch{warn('本地存储不可用或空间不足。当前改动仅在此页有效，请导出备份。')}
+}
+function toast(msg){clearTimeout(timer);$('toast').textContent=msg;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,2400)}
+const categories=()=>[...new Set(items.map(x=>x.category))].sort((a,b)=>a.localeCompare(b,'zh-CN'));
+function selected(list,f,query,sort){
+ const words=query.trim().toLowerCase().split(/\s+/);
+ return list.filter(x=>(f==='all'||(f==='fav'?x.star:f==='c:'+x.category))&&words.every(w=>[x.title,x.category,x.body].join(' ').toLowerCase().includes(w))).sort((a,b)=>sort==='title'?a.title.localeCompare(b.title,'zh-CN'):(sort==='used'?b.used-a.used:0)||b.updated-a.updated)
+}
+function render(){
+ const cats=categories(),filters=$('filters'),pos=filters.scrollLeft;filters.replaceChildren();$('categories').replaceChildren(...cats.map(c=>new Option(c,c)));
+ if(filter.startsWith('c:')&&!cats.includes(filter.slice(2)))filter='all';
+ function entry(key,name,count,ic){
+ const b=button('entry'+(key===filter?' active':''),name,ic,()=>{filter=key;render()});
+ if(!ic){const d=el('i','dot');d.style.background=color(name)[0];b.append(d)}
+ b.setAttribute('aria-pressed',String(key===filter));b.append(el('span','',name),el('small','',count));filters.append(b);
+ if(key===filter)$('heading').textContent=name
+ }
+
+ entry('all','全部提示词',items.length,'all');entry('fav','我的收藏',items.filter(x=>x.star).length,'star');filters.append(el('div','section','分类'));
+ for(const c of cats)entry('c:'+c,c,items.filter(x=>x.category===c).length);
+ filters.scrollLeft=pos;
+ const list=selected(items,filter,$('search').value,$('sort').value);
+ $('count').textContent=list.length+' 条';const cards=$('cards');cards.replaceChildren();
+ if(!list.length){
+ const blank=el('section','empty'),searching=!!$('search').value;
+ blank.append(el('h3','',searching?'没有匹配的提示词':filter==='fav'?'还没有收藏':'添加第一条提示词'),el('p','',searching?'换个关键词，或查看全部分类。':filter==='fav'?'点击卡片右上角的星标即可收藏。':'可以新建一条，也可以导入已有备份。'));
+ const reset=button('outline',items.length?'查看全部':'新建提示词',null,()=>items.length?showAll():edit());reset.textContent=reset.title;blank.append(reset);cards.append(blank)
+ }
+ for(const x of list){
+ const card=el('article'),row=el('div','row'),tag=el('div','tag');tag.append(el('span','',x.category));const [tone,wash]=color(x.category);tag.style.setProperty('--tone',tone);tag.style.setProperty('--wash',wash);
+ const star=button('star'+(x.star?' on':''),x.star?'取消收藏':'收藏','star',()=>{x.star=!x.star;save();render()});star.setAttribute('aria-pressed',String(x.star));row.append(tag,star);
+ const open=button('open',x.title,null,()=>edit(x));open.append(el('strong','',x.title),el('span','preview',x.body));
+ const bar=el('div','bar'),actions=el('div','actions'),pen=button('edit','编辑','edit',()=>edit(x));pen.append(el('span','','编辑'));
+ const copy=button('copy','复制','copy',async()=>{if(await copyText(x.body)){x.used++;save();render();toast('已复制提示词')}else{edit(x);manual()}});copy.append('复制');
+ actions.append(pen,copy);bar.append(el('small','',x.used?'已复制 '+x.used+' 次':x.body.length+' 字符'),actions);card.append(row,open,bar);cards.append(card)
+ }
+}
+function showAll(){filter='all';$('search').value='';render()}
+async function copyText(text){
+ try{await navigator.clipboard.writeText(text);return true}catch{
+ const area=el('textarea');area.value=text;area.style.cssText='position:fixed;top:0;left:0;opacity:0';($('editor').open?$('editor'):document.body).append(area);
+ try{area.select();return document.execCommand('copy')}catch{return false}finally{area.remove()}
+ }
+}
+function manual(){$('body').focus();$('body').select();$('feedback').textContent='请按 ⌘C 或 Ctrl+C 复制选中的内容。'}
+function ask(title,message,action){
+ $('confirmTitle').textContent=title;$('question').textContent=message;$('ok').textContent=title;$('ok').onclick=()=>{$('confirm').close();action()};$('confirm').showModal()
+}
+$('cancel').onclick=()=>$('confirm').close();
+const current=()=>JSON.stringify(['title','category','body'].map(k=>$(k).value));
+function edit(x=null){
+ editing=x;$('feedback').textContent='';$('editTitle').textContent=x?'编辑提示词':'新建提示词';$('remove').hidden=!x;
+ $('title').value=x?.title||'';$('category').value=x?.category||(filter.startsWith('c:')?filter.slice(2):'');$('body').value=x?.body||'';original=current();$('editor').showModal()
+}
+function closeEdit(){if(current()!==original)ask('放弃修改','未保存的修改会丢失。',()=>$('editor').close());else $('editor').close()}
+$('editor').oncancel=e=>{e.preventDefault();closeEdit()};$('closeEdit').onclick=closeEdit;
+$('copyEdit').onclick=async()=>{if(!$('body').value.trim())return;if(await copyText($('body').value)){$('feedback').textContent='已复制当前内容';if(editing&&editing.body===$('body').value){editing.used++;save();render()}}else manual()};
+$('editForm').onsubmit=e=>{
+ e.preventDefault();const title=$('title').value.trim(),category=$('category').value.trim()||'未分类',body=$('body').value.trim();
+ if(!title||!body){$('feedback').textContent='请填写标题和提示词内容。';return}
+ if(!editing&&items.length>=10000){$('feedback').textContent='已达到 10000 条上限。';return}
+ const item=editing||{id:id(),used:0,star:filter==='fav'};Object.assign(item,{title,category,body,updated:Date.now()});
+ if(!editing)items.unshift(item);save();$('editor').close();$('search').value='';if(filter.startsWith('c:'))filter='c:'+category;render();toast('已更新提示词库')
+};
+$('remove').onclick=()=>ask('删除提示词','确认删除「'+editing.title+'」？此操作无法撤销。',()=>{items=items.filter(x=>x!==editing);save();$('editor').close();render();toast('已删除')});
+$('add').onclick=()=>edit();$('search').oninput=render;$('sort').onchange=render;
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!document.querySelector('dialog[open]')&&document.activeElement!==$('search')){e.preventDefault();$('search').focus()}});
+function backup(){
+ const data=JSON.stringify({app:'PromptShelf',version:1,items},null,2);
+ const url=URL.createObjectURL(new Blob([data],{type:'application/json'}));const a=el('a');a.href=url;a.download='PromptShelf-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+function mergePlan(base,data){
+ if(data?.app!=='PromptShelf'||data.version!==1)throw Error('请使用词架导出的 JSON 文件');
+ const incoming=validate(data.items),ids=new Set(base.map(x=>x.id)),signature=x=>JSON.stringify([x.title,x.category,x.body]),seen=new Set(base.map(signature)),add=[];
+ for(const x of incoming){const sig=signature(x);if(seen.has(sig))continue;seen.add(sig);while(ids.has(x.id))x.id=id();ids.add(x.id);add.push(x)}
+ if(base.length+add.length>10000)throw Error('合并后超过 10000 条，已取消导入');
+ return {add,skipped:incoming.length-add.length}
+}
+$('file').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ try{
+ if(file.size>30*1024*1024)throw Error('文件超过 30 MB');
+ const {add,skipped}=mergePlan(items,JSON.parse(await file.text()));
+ if(!add.length){toast('没有新条目，已跳过 '+skipped+' 条重复内容');return}
+ ask('导入备份','将新增 '+add.length+' 条，跳过 '+skipped+' 条重复内容。已有提示词会保留。',()=>{items=items.concat(add);save();showAll();toast('已导入 '+add.length+' 条')})
+ }catch(err){toast(err instanceof SyntaxError?'无法识别 JSON 备份文件':err.message)}
+};
+for(const slot of ['desktop','backups']){
+ const out=button('','导出备份','down',backup),input=button('','导入备份','up',()=>$('file').click());out.append('导出备份');input.append('导入备份');const hint=el('div','hint','仅保存在本机浏览器');hint.prepend(icon('lock'));$(slot).append(out,input,hint)
+}
+render();
+</script>
+</html>
